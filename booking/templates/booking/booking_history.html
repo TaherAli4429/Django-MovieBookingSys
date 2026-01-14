@@ -1,0 +1,81 @@
+{% extends 'booking/base.html' %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">
+        <i class="bi bi-clock-history"></i> My Booking History
+    </h2>
+
+    {% if bookings %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Movie</th>
+                        <th>Show Date & Time</th>
+                        <th>Seats</th>
+                        <th>Total Price</th>
+                        <th>Status</th>
+                        <th>Booked On</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td>
+                                <strong>#{{ booking.id }}</strong>
+                            </td>
+                            <td>
+                                <a href="{% url 'movie_detail' booking.show.movie.id %}">
+                                    {{ booking.show.movie.title }}
+                                </a>
+                            </td>
+                            <td>
+                                {{ booking.show.show_date }}<br>
+                                <small class="text-muted">{{ booking.show.show_time }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ booking.number_of_seats }}</span>
+                            </td>
+                            <td>
+                                <strong>${{ booking.total_price }}</strong>
+                            </td>
+                            <td>
+                                {% if booking.status == 'CONFIRMED' %}
+                                    <span class="badge bg-success">{{ booking.get_status_display }}</span>
+                                {% elif booking.status == 'CANCELLED' %}
+                                    <span class="badge bg-danger">{{ booking.get_status_display }}</span>
+                                {% else %}
+                                    <span class="badge bg-warning">{{ booking.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ booking.booking_date|date:"M d, Y" }}<br>
+                                <small class="text-muted">{{ booking.booking_date|time:"h:i A" }}</small>
+                            </td>
+                            <td>
+                                {% if booking.status == 'CONFIRMED' and booking.show.show_date >= today %}
+                                    <a href="{% url 'cancel_booking' booking.id %}" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-x-circle"></i> Cancel
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> You haven't made any bookings yet. 
+            <a href="{% url 'home' %}" class="alert-link">Browse movies</a> to start booking!
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
